@@ -9,20 +9,19 @@ class Node {
 
 export const knightMoves = (startSquare, endSquare) => {
   const possibleMoves = [
-    { x: 1, y: 2 },
     { x: 2, y: 1 },
-    { x: 1, y: -2 },
+    { x: 1, y: 2 },
     { x: 2, y: -1 },
-    { x: -1, y: -2 },
+    { x: 1, y: -2 },
     { x: -2, y: -1 },
-    { x: -1, y: 2 },
+    { x: -1, y: -2 },
     { x: -2, y: 1 },
+    { x: -1, y: 2 },
   ];
 
   const queue = [];
 
   let startNode = new Node(startSquare, 0);
-
   queue.push(startNode);
 
   const visitedNodes = [startNode];
@@ -37,7 +36,6 @@ export const knightMoves = (startSquare, endSquare) => {
       const newY = currentNode.value[1] + move.y;
       const newSquareCandidate = [newX, newY];
 
-      // Check for final Node
       if (newX === endSquare[0] && newY === endSquare[1]) {
         const endNode = new Node(newSquareCandidate);
         endNode.predecessor = currentNode;
@@ -68,13 +66,16 @@ export const knightMoves = (startSquare, endSquare) => {
   }
 
   const finalValues = [];
+  let moveCount = -1;
 
   while (finalNode !== null) {
     finalValues.push(finalNode.value);
+    moveCount += 1;
     finalNode = finalNode.predecessor;
   }
 
   const finalArr = finalValues.reverse();
 
-  console.log(finalArr);
+  return `You made it in ${moveCount} moves! Here's your path:
+  ${finalArr.map((element) => `\n[${element}]`).join("")}\n`;
 };
