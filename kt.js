@@ -3,29 +3,11 @@
 class Node {
   constructor(squareValue) {
     this.value = squareValue;
-    this.distance = null;
     this.predecessor = null;
   }
 }
 
-/* 
-  Guidelines for conditionals when searching for 'nextMove':
-  - Can't produce negative 'x' or a negative 'y'
-  - Can't produce 'x' or 'y' over number 7
-  - Can't produce 'x' or 'y' that matches currentNodeObj values
-  - New node needs to increase distance by '1'
-  - New node needs to set predecessor to value of previous node
-  */
-
-const determineNextMove = (currentNode, endValue) => {
-  const currentX = currentNode.value[0];
-  const currentY = currentNode.value[1];
-
-  const endX = endValue[0];
-  const endY = endValue[1];
-
-  const queue = [];
-
+export const knightMoves = (startSquare, endSquare) => {
   const possibleMoves = [
     { x: 1, y: 2 },
     { x: 2, y: 1 },
@@ -37,28 +19,62 @@ const determineNextMove = (currentNode, endValue) => {
     { x: -2, y: 1 },
   ];
 
-  while (queue.length !== 0) {
-    const move = possibleMoves.shift();
-  }
-};
-
-export const knightMoves = (startSquare, endSquare) => {
   const queue = [];
 
-  let startNode = new Node(startSquare);
-  startNode.distance = 0;
+  let startNode = new Node(startSquare, 0);
 
   queue.push(startNode);
 
-  // while (queue.length !== 0){
-  const current = queue.shift();
-  const nextMove = determineNextMove(current, endSquare);
-  /* 
-  const newNode = newNode(nextMove);
-  newNode.distance = current.distance + 1
-  newNode.predecessor = current
-  queue.push(newNode)
-  */
+  const visitedNodes = [startNode];
 
-  // }
+  let finalNode = null;
+
+  while (queue.length !== 0 && finalNode === null) {
+    const currentNode = queue.shift();
+
+    for (const move of possibleMoves) {
+      const newX = currentNode.value[0] + move.x;
+      const newY = currentNode.value[1] + move.y;
+      const newSquareCandidate = [newX, newY];
+
+      // Check for final Node
+      if (newX === endSquare[0] && newY === endSquare[1]) {
+        const endNode = new Node(newSquareCandidate);
+        endNode.predecessor = currentNode;
+        finalNode = endNode;
+        break;
+      }
+
+      let visited = null;
+
+      for (let node of visitedNodes) {
+        const nodeValue = node.value;
+
+        if (nodeValue[0] === newX && nodeValue[1] === newY) {
+          visited = true;
+          break;
+        }
+      }
+
+      if (visited === true) {
+        continue;
+      } else if (newX >= 0 && newX <= 7 && newY >= 0 && newY <= 7) {
+        const newNode = new Node(newSquareCandidate);
+        newNode.predecessor = currentNode;
+        queue.push(newNode);
+        visitedNodes.push(newNode);
+      }
+    }
+  }
+
+  const finalValues = [];
+
+  while (finalNode !== null) {
+    finalValues.push(finalNode.value);
+    finalNode = finalNode.predecessor;
+  }
+
+  const finalArr = finalValues.reverse();
+
+  console.log(finalArr);
 };
